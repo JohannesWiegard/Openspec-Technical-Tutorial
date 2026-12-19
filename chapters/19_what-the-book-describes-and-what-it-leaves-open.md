@@ -21,7 +21,7 @@ It is not a manual of every option the tool has. Nor is it a guide to practice. 
 
 ## 19.2 The one finding
 
-Chapter after chapter reached the same place. `validate` checks the form of a delta and the main specifications, and not whether the behaviour is the right one. The tasks are counted and not read, so a ticked box is a claim. No check opens the proposal or the design. The planning workflows are visible to the program only as files that exist. A customization is confirmed as well formed, and its effect is not. No check compares two changes with each other or a scenario with the code. The commands that no workflow calls read, check, connect and maintain, and none of them judges a change.
+Chapter after chapter reached the same place. `validate` checks the form of a delta and the main specifications, and not whether the behaviour is the right one. The tasks are counted and not read, so a ticked box is a claim. No check opens the proposal or the design. The planning workflows are visible to the program only as files that exist. A customization is confirmed as well formed, and its effect is not. Lifecycle actions are checked for their form and not for whether they ran. No check compares two changes with each other or a scenario with the code. The commands that no workflow calls read, check, connect and maintain, and none of them judges a change.
 
 That is one finding, seen from every side: the program checks form and counts, and the developer judges content. Chapter 9 gave it the shape of a division of work, in which the agent writes, the program reports and checks, and the developer decides and reviews. Chapter 3 gave it its reason: human control is the one cornerstone the conventions cannot carry, because a tool can hold a decision and cannot make one. Everything the book said about reviewing an artifact, a workflow or a command is an application of that division to one part of the tool.
 
@@ -41,7 +41,7 @@ The questions below follow from what the book showed. Each names the chapter who
 ### Introducing and keeping it
 
 - **How does a system without specifications get them?** Section 15.6 showed onboard doing one change on a real task in an existing project. Writing the main specifications of a system that has none, from code that already runs, is not shown.
-- **How does a project move between releases?** While it was written, the book moved twice to a newer release. At each move it repeated its runs and noted the differences where they mattered, in sections 3.1, 9.2, 9.3 and 15.1. It does not show how a project with many changes carries its artifacts and its skills through a release.
+- **How does a project move between releases?** While it was written, the book moved three times to a newer release. At each move it repeated its runs and noted the differences where they mattered, in sections 3.1, 9.2, 9.3, 13.3, 15.1 and 17.1. It does not show how a project with many changes carries its artifacts and its skills through a release.
 - **How fast does a specification drift?** Section 2.6 said that a specification must be maintained, and section 3.7 that nothing checks afterwards whether the specification and the code still agree. The book observed no project for long enough to see drift happen.
 - **What does it cost, and what does it return?** Sections 1.7 and 1.8 described the shape of the cost and said that the size of the return is not established. The book measured neither.
 

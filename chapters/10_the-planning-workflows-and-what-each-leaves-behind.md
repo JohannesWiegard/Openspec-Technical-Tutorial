@@ -27,7 +27,7 @@ Explore has no stages to list, so the table says what it may do and what allows 
 
 The commands explore runs give read-only facts: the changes in flight with their task counts, the capabilities, and the text of one specification. None of them changes a file. Nothing checks that explore stays read-only. In a directory with no root, the commands answer `no_openspec_root` and create nothing.
 
-Explore leaves nothing unless something is captured. It ends when the developer asks for the exploration to be captured as a change. That request needs no separate yes: the agent creates that change and writes the artifacts the request names, and nothing else. Explore ends in a proposal, in updated artifacts, or in clarity and nothing more.
+Explore leaves nothing unless something is captured. It ends when the developer asks for the exploration to be captured as a change. That request needs no separate yes: the agent creates that change and writes the artifacts the request names, and nothing else. During capture the project's create actions run: an `auto` action runs without asking again, a `suggest` action offers and waits, and a lifecycle error stops the capture before any file is written. An action may not implement code or change workflow configuration; create actions are allowed only within capture. Explore ends in a proposal, in updated artifacts, or in clarity and nothing more.
 
 ## 10.2 Propose: the whole plan in one run
 
@@ -38,7 +38,7 @@ Propose creates a change and writes every artifact the change needs in one run. 
 | Entry point | The skill `openspec-propose`, called by naming it or by the words "openspec propose" or "opsx propose". |
 | Who acts | The agent writes, and runs the commands of the stages below. |
 | Writes | The change's folder and its `.openspec.yaml`, and every artifact in the required set, except one whose own instruction makes it conditional and that the agent reports as skipped. |
-| What can stop it | A question the agent asks about an ambiguity, the answer `no_openspec_root` at stage 2, and the refusal of a name at stage 4. |
+| What can stop it | A question the agent asks about an ambiguity, a lifecycle error at stage 2 or stage 4, the answer `no_openspec_root` at stage 2, and the refusal of a name at stage 4. |
 | The developer's part | The request, the answers to the questions, the assumptions in the drafts, and the review of each draft. |
 
 The table sets out the seven stages of the skill.
@@ -46,9 +46,9 @@ The table sets out the seven stages of the skill.
 | Stage | What happens |
 |---|---|
 | 1. Understand the request and clarify material ambiguity | The agent derives a name for the change from the request. It asks the developer about an ambiguity that would change the scope, the observable behaviour, the compatibility or the acceptance criteria, and assumes a minor detail and records the assumption. |
-| 2. Load project context | `context --json` returns the project's root, and the agent reads its `openspec/config.yaml`. Where there is no root, the command answers `no_openspec_root`, and the agent stops and changes no file. |
+| 2. Load project context | `instructions create` returns the project's root, its context and the lifecycle actions; where there is no root it answers `no_openspec_root`, and the agent stops and changes no file. `context --json` remains the fallback for an older program and the read behind 'show workflows'. A lifecycle error stops the stage. |
 | 3. Determine the workflow schema | The project's default schema is used. Only when the developer names another or asks which schemas exist does the agent run `schemas --json`, which lists each schema and its artifacts. |
-| 4. Create the change directory | `new change` creates the folder with its `.openspec.yaml` under the name from stage 1, and refuses a name already in use. In a directory with no root it creates a root as well, which is why stage 2 checks for one. |
+| 4. Create the change directory | `new change` creates the folder with its `.openspec.yaml` under the name from stage 1, and refuses a name already in use; the `before` create action runs once before it and the `completed` action after it succeeds, and a `lifecycleError` stops the stage. In a directory with no root it creates a root as well, which is why stage 2 checks for one. |
 | 5. Get the artifact build order | `status --json` returns each artifact's status, the artifacts it requires, and `applyRequires`, the artifacts apply needs. From it the agent works out which artifacts the change needs and which can be written now. |
 | 6. Create every artifact in the required set | For each artifact that is ready, `instructions <artifact> --json` returns the template and the instruction, and the agent reads the files it depends on from disk, inspects the project, and writes the file from the template. `status` then reports which artifacts are ready now, counting a file as done if the file exists, until every artifact in the required set exists. |
 | 7. Show final status | `status` reports each artifact and whether planning is complete, and the agent shows its output to the developer. |

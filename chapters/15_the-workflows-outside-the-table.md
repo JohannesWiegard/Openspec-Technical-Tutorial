@@ -6,9 +6,9 @@ Chapters 9 to 12 took seven workflows apart and one command, and gave each a car
 
 The program holds a longer list than chapter 9, with twelve entries: propose, explore, new, continue, apply, update, ff, sync, archive, bulk-archive, verify and onboard.
 
-A project whose profile names all twelve gets thirteen skills: one for each workflow, and the router. A scratch project showed this on 26 November 2026: `openspec init --scope project` with a global profile that listed all twelve installed thirteen skills in the project's skills folder. A profile that names the seven of chapter 9 gets eight. The table of chapter 9 is the table of those seven, and it is not wrong for being shorter than the program's list.
+A project whose profile names all twelve gets thirteen skills: one for each workflow, and the router. A scratch project showed this on 5 December 2026: `openspec init --scope project` with a global profile that listed all twelve installed thirteen skills in the project's skills folder. A profile that names the seven of chapter 9 gets eight. The table of chapter 9 is the table of those seven, and it is not wrong for being shorter than the program's list.
 
-In a project whose profile names only those seven, the five have no skill, and the router offers each a shorter path instead: a section of its reference file `without-skills.md`. Each section lists the commands the work needs, or says what the agent should read, but it lacks the skill's checks and questions. For new and fast-forward, the section lists `new change`, `status` and `instructions`, and either stops after one artifact or carries on until the plan is complete. For verify, the agent reads the tasks and the specifications against the code and changes no file, and the section names none of the dimensions or severities of section 15.4. For bulk-archive, the agent archives one change at a time and never checks the deltas against each other, which is the very thing the skill does in section 15.5. For onboard, the agent follows the sections for explore, propose, apply and archive.
+In a project whose profile names only those seven, the five have no skill, and the router stops when a skill is unavailable: it names the skill to add, points to `openspec config profile` and `openspec update`, and says what remains of a multi-step request. There is no shorter path and no `without-skills.md`.
 
 The table lists the five workflows outside it. Fast-forward is the name used in the text, and the program's name for it is `ff`.
 
@@ -30,7 +30,7 @@ The agent asks and runs commands, and the program creates the folder and reports
 
 The program refuses a name already in use, a name that is not in lowercase with hyphens, and a schema it does not have, each with an error and exit code 1. A request the agent cannot turn into a name, or a project with no root, stops it too.
 
-A reviewer judges a run of new by what is missing: the folder holds `.openspec.yaml` and no artifact. The developer says what the change is for, names a schema if the default is not wanted, and decides when the first artifact is written and by which workflow.
+A reviewer judges a run of new by what is missing: the folder holds `.openspec.yaml` and no artifact. The developer says what the change is for, names a schema if the default is not wanted, and decides when the first artifact is written and by which workflow. New runs the project check through `instructions create`: the `before` create action runs once before `new change` and the `completed` action runs once after it succeeds, and a lifecycle error stops before the change is created.
 
 ## 15.3 Fast-forward
 
@@ -42,13 +42,13 @@ What fast-forward leaves out is what surrounds the loop: the clarifying of the r
 - It asks only when the context is critically unclear and otherwise prefers reasonable decisions. Propose asks about an ambiguity that would change the scope, the observable behaviour, the compatibility or the acceptance criteria, and tells the agent to record a minor assumption in the artifacts. The skill of fast-forward has no sentence that tells the agent to record one.
 - Propose opens with a paragraph that says the request authorizes planning only and tells the agent to stop. Fast-forward has none. Both skills close with the same prompt, which calls the plan ready for review and offers to apply it when the developer asks.
 
-The skill is silent on the boundary. That is a difference in text, and not a defect found in a run.
+The skill is silent on the boundary. That is a difference in text, and not a defect found in a run. Fast-forward runs the same create actions: `before` once before `new change` and `completed` once after it succeeds, and a lifecycle error stops before the change; it still loads no context and chooses no schema.
 
 The agent writes, and the program supplies the build order and the template and instruction of each artifact. A reviewer reads a run as chapter 10 reads a run of propose: the required set exists or was reported as skipped, and nothing outside the change's folder was edited. The developer's part has two additions. Say in the request that the run is for planning and not for building, because the skill does not. And look for assumptions in the drafts, because nothing marks them and an unmarked assumption reads as a decision.
 
 ## 15.4 Verify
 
-The skill `openspec-verify-change` compares the implementation with the change's artifacts and reports. It selects the change, asks the program for the status and for the apply instruction, which returns the artifact files, the tasks and the count of those done, and reads the artifacts. It then checks three dimensions:
+The skill `openspec-verify-change` compares the implementation with the change's artifacts and reports. It selects the change, asks the program for the status and for the apply instruction, which returns the artifact files, the tasks and the count of those done, and reads the artifacts. Verify reads the apply instruction but runs none of the apply actions; the `lifecycle` and `lifecycleError` fields are ignored. It then checks three dimensions:
 
 - Completeness counts the tasks and looks for each requirement in the code.
 - Correctness reads each requirement and each scenario of the delta and looks for an implementation and for a test.
@@ -72,6 +72,8 @@ The skill then looks for a conflict, which is two chosen changes with deltas for
 - If both are, it applies them oldest first, so that the newer overwrites.
 - If neither is, it skips the sync and warns.
 
+Bulk-archive runs the before and completed actions once for each change in the batch: the before action runs once per change, the target is rechecked after a pause, and the completed action runs after each move. An error stops the batch before a write or a move.
+
 It shows one table of all the changes with their artifacts, tasks, deltas and conflicts, and asks one question, with the options to archive all, to archive only the ready ones, or to cancel. After a yes it fetches the specifications' rules, syncs each change's included deltas inline, checks the main specifications against the deltas, and only then moves the change's folder. A target that has appeared in the meantime fails that change and not the batch, and the skill reports every outcome at the end.
 
 The agent does the merging and the moving, and the program supplies the lists, the statuses and the counts. This is the path of chapter 12 in which the agent merges, run over several changes.
@@ -80,11 +82,11 @@ The rule that settles a conflict asks for evidence in the code, so a project who
 
 ## 15.6 Onboard
 
-The skill `openspec-onboard` is the longest of the twelve, 551 lines in the scratch project against 87 for new and 128 for fast-forward. Most of its text is not an instruction to the program. It is text for the agent to say, in a fixed order, while it does a whole change with the developer on a real task in the project.
+The skill `openspec-onboard` is the longest of the twelve, 520 lines in the scratch project against 97 for new and 135 for fast-forward. Most of its text is not an instruction to the program. It is text for the agent to say, in a fixed order, while it does a whole change with the developer on a real task in the project.
 
 It begins with a preflight, which runs `openspec --version` and stops if the program is missing. It goes on in eleven stages: a welcome, the choice of a task, a short exploration, the creation of the change, the proposal, the specification, the design and the tasks, then the implementation, the archive and a recap. It finds the task by scanning the code for comments that mark work to do, for errors that are swallowed, for functions without tests, for loose types, for debugging output and for user input that is not validated, and it shows the developer three or four suggestions.
 
-The skill marks four pauses: after the exploration, after the proposal draft, after the tasks draft, and before the implementation. It shows the proposal and the tasks as drafts and saves each after approval. It marks no pause between the draft of the specification and the draft of the design. It implements in the codebase and archives with `openspec archive` and the flag `--yes`, which the skill says answers the confirmation prompts that it cannot answer from a tool call. If the developer says they need to stop, the skill tells the agent to say that the change is saved, to point at `openspec status` for where it stands, and to offer one next step from the workflows the session has.
+The skill marks four pauses: after the exploration, after the proposal draft, after the tasks draft, and before the implementation. It shows the proposal and the tasks as drafts and saves each after approval. It marks no pause between the draft of the specification and the draft of the design. It implements in the codebase and follows the installed `openspec-apply-change` and `openspec-archive-change` skills, pausing if either is unavailable. The `before` and `completed` create actions run in its create stage, and a lifecycle error stops it there; the skill no longer archives by command with `--yes`. If the developer says they need to stop, the skill tells the agent to say that the change is saved, to point at `openspec status` for where it stands, and to offer one next step from the workflows the session has.
 
 The agent teaches and does the work, and the program answers the commands the skill calls. The skill's own words are that it does real work in the developer's codebase, and nothing in it makes the work a sandbox. The change is a change of the project, the code is its code and the archive is its archive.
 

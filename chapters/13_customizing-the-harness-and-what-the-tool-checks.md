@@ -15,7 +15,7 @@ The table has one row for each file in which OpenSpec can be customized, so that
 | File | Kind | Made with | What it holds | What the tool checks |
 |---|---|---|---|---|
 | The global configuration | Profile | `openspec config profile` | The profile and its workflow list | `openspec config list` reports it, and `openspec update` writes the skills to match |
-| `openspec/config.yaml` | Config | `openspec init`, then by hand | `schema`; `context`; `rules` by artifact id; `operations.apply.guidance`; `operations.archive.guidance`; an opt-in for a hosted coding agent; `store` and `references`, for stores; `skillsScope` | Read when instructions are fetched, and nothing about what the text says |
+| `openspec/config.yaml` | Config | `openspec init`, then by hand | `schema`; `context`; `rules` by artifact id; `operations.apply.guidance`; `operations.archive.guidance`; an opt-in for a hosted coding agent; `store` and `references`, for stores; `skillsScope`; `lifecycle` | Read when instructions are fetched; `validate --all` checks the form of the `lifecycle` block; nothing about what the text says |
 | `schema.yaml` | Schema | `openspec schema fork` or `init`, or by copying a folder | The name, version and description; for each artifact its `id`, `generates`, `description`, `template`, `instruction` and `requires`, and their order; the apply block with `requires`, `tracks` and `instruction` | `openspec schema validate` reports a syntax error, a missing template, a duplicate id and a cycle; `openspec status` shows a blocked artifact; nothing about the instruction texts, the order or `apply.instruction` |
 | A file in `templates/` | Schema | By hand, or copied with the schema | The headings and comments the agent starts from | `openspec schema validate` reports a missing file, and nothing about its content |
 | `.openspec.yaml` of a change | Schema | `openspec new change`; `--schema` sets it | The schema that change uses | `openspec status` reports it |
@@ -32,17 +32,21 @@ What the tool does is report the result in `openspec config list`. It does not s
 
 ## 13.3 The project configuration: text that is added, and none of it enforced
 
-The project configuration is a file, `openspec/config.yaml`, and `openspec init` creates it with commented examples of `context`, `rules` and `operations`. It does four things.
+The project configuration is a file, `openspec/config.yaml`, and `openspec init` creates it with commented examples of `context`, `rules` and `operations`. It does five things.
 
-It names the default schema, so that a new change needs no flag. It holds `context`, which is added to the instruction of every artifact. It holds `rules`, which are added to the instruction of the artifact whose id matches, so that a rule about the design is read when the design is written and at no other time. And it holds advice for apply and archive, in `operations`, which is kept apart from the rules because it describes how the work is done and not what an artifact contains.
+It names the default schema, so that a new change needs no flag. It holds `context`, which is added to the instruction of every artifact. It holds `rules`, which are added to the instruction of the artifact whose id matches, so that a rule about the design is read when the design is written and at no other time. And it holds advice for apply and archive, in `operations`, which is kept apart from the rules because it describes how the work is done and not what an artifact contains. And it holds `lifecycle`, the lifecycle actions that attach agent instructions to the hooks of create, apply and archive.
 
 When the agent asks for an artifact's instruction, the program returns the schema's instruction with the context, the rules and the template, each in its own field. The agent asks for the apply and archive instructions in the same way, and gets `context` and `operationGuidance` as fields of their own. The command that returns the archive instruction only reads: in the scratch project it wrote no file, and its answer held the change's name, the root, the context and the guidance. The customization page says that context is a required input to the prompt and that guidance is additive. The same page says that neither is enforceable: a workflow follows the entries that apply, reports a conflict, and copies none of the text into a file unless the person asks.
 
-One key of the file is about files and not about the prompt. It is the opt-in for the files that let one hosted coding agent run OpenSpec, a workflow file and an agent file. When it is true, `openspec update` writes them and keeps them current. When it is false, `openspec update` removes the ones it generated. When it is absent, the choice is undecided and `update` writes nothing. A second key is about files too: `skillsScope: project` says that the project keeps OpenSpec's skills in the repository, so `openspec update` refreshes them there and does not ask where to keep them.
+One key of the file is about files and not about the prompt. It is the opt-in for the files that let one hosted coding agent run OpenSpec, a workflow file and an agent file. When it is true, `openspec update` writes them and keeps them current. When it is false, `openspec update` removes the ones it generated. When it is absent, the choice is undecided and `update` writes nothing. A second key is about files too: `skillsScope: project` says that the project keeps OpenSpec's skills in the repository, so `openspec update` refreshes them there and does not ask where to keep them. `openspec init --scope project` saves the key in this file when it creates the skills folder, so every clone keeps the choice. When a project keeps its own skills, `openspec update` refreshes the project's skills and leaves the machine's copy untouched, printing a warning when the machine's copy is out of date. Since 2.4.1, `init` and `update` ask before replacing or deleting a skill file the person has edited; they stop before discarding an edit unless `--force` is given.
 
 The archive and sync workflows read one more thing, the `specs` rules, before they write a merge into a main specification, and they stop if the lookup fails. That is the one place where the configuration is read for something that is not a prompt.
 
 What the tool checks of all this is the file, which it reads. It checks nothing about what a rule says or whether an agent kept it. A context that is wrong is injected as willingly as one that is right.
+
+### Lifecycle actions
+
+Lifecycle actions attach agent instructions to hooks: points in a workflow where the program offers to run something the project configured. The configuration holds them under `lifecycle:`, with `actions` and `triggers`. Each action carries an id, its `instructions`, and an optional title and description; `on` names the hook, `action` names what to run, and `mode` is `suggest` (offers and waits) or `auto` (runs without asking again). The built-in hooks are `create.before`, `create.completed`, `apply.before`, `apply.completed`, `archive.before` and `archive.completed`, and a project may add `custom.<name>` hooks. When the block is absent, no actions run. The create, apply and archive instructions return the block; the agent runs the actions, and the program only reports and validates their form — no check knows whether an action ran or what it did. `lifecycle actions` prints the configured actions by hook (see §17.3 for its options).
 
 ## 13.4 Which schema a change uses
 
@@ -97,7 +101,7 @@ A rule that every task must follow, such as the language of the project's files,
 
 The tool checks the form of a customization and never its effect, as the last column of the table in section 13.1 shows.
 
-The effect is left to the reviewer, and it can fail in ways the checks do not see. A schema that validates can tell the agent something that does not produce the artifact the template holds. The default schema does this once already: section 7.7 shows that its instruction for the design names two parts the template lacks. The rules, the context and the guidance of section 13.3 are advice, and none of them is enforced. The order of the artifact list, and the wording of a fork's instruction, change what an agent does and are checked by nothing.
+The effect is left to the reviewer, and it can fail in ways the checks do not see. A schema that validates can tell the agent something that does not produce the artifact the template holds. The default schema does this once already: section 7.7 shows that its instruction for the design names two parts the template lacks. The rules, the context and the guidance of section 13.3 are advice, and none of them is enforced. The order of the artifact list, and the wording of a fork's instruction, change what an agent does and are checked by nothing. A lifecycle block is reported by `lifecycle actions` and its form is checked by `validate --all` under `config/lifecycle`; nothing checks whether an action ran or what it did.
 
 Each of these can happen to a change that passes every command, so a customization that reports well formed has shown that it is well formed, and no more.
 
@@ -116,6 +120,7 @@ The table is a memory aid, and no part of the tool reads it.
 | The selection | A new change records the schema that was meant | A flag or a default is set that overrides it |
 | The instruction | Each instruction produces the part the template holds | An instruction names a part the template does not have |
 | The effect | A change run through the schema produces the artifacts that were meant, and they are good | The schema validates and the artifacts are wrong |
+| The lifecycle block | `lifecycle actions` reports the configured actions and `validate --all` checks `config/lifecycle` | Nothing checks whether an action ran or what it did |
 
 ## 13.10 Changing a customization
 

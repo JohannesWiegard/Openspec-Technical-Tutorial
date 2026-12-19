@@ -20,13 +20,15 @@ The table sets out the seven stages of the skill.
 |---|---|
 | 1. Select the change | The agent uses the change the developer names, infers it from the conversation, or takes the only change in flight. Otherwise `list --json` returns the changes in flight, and the developer chooses. |
 | 2. Check the status to understand the schema | `status --json` returns the schema's name and the artifacts, and from it the agent finds out which schema is in use and which artifact holds the tasks. |
-| 3. Get the apply instructions | `instructions apply --json` returns the state, the context files, the progress, and each task with its file and line. When the state is blocked, the agent shows why and pauses. When it is all done, the agent says so and suggests a review. Otherwise it goes on. |
+| 3. Get the apply instructions | `instructions apply --json` returns `lifecycle` or `lifecycleError`, the state, the context files, the progress, and each task with its file and line. A lifecycle error stops before any edit. When the state is blocked, the agent shows why and pauses. When it is all done, the agent says so and suggests a review. Otherwise it goes on. |
 | 4. Read the context files | The agent reads every file the instructions list: for `spec-driven`, the proposal, the specification, the design and the tasks. |
 | 5. Show the current progress | The agent shows the developer the schema, the count that stage 3 returned, and the tasks that remain. |
 | 6. Implement the tasks, in a loop | For each pending task the agent does the work and keeps it minimal, checks that the box at the returned line still matches the task, ticks it, and runs `instructions apply` again to confirm that the count changed. The count is read from the box and not from the work. The agent pauses where the skill's rules for a pause apply. |
 | 7. Show the status on completion or pause | The agent shows what this run did and the overall count, and the state is all done when no box is open. If the work paused, the agent says why and waits. |
 
 `instructions apply` reports a state and a count, and it checks that a tick registers and not that the work is done. In a scratch project, ticking one of two boxes moved the count from one complete to two and the state from ready to all done, and each returned line was the line of its box. A paragraph added above the tasks moved both returned lines by two, which is why the agent uses the line that is returned and not one it remembers. The instructions also return the project's `context` when the configuration has one. The skill says that neither that `context` nor the optional `operationGuidance` is evidence that a task is done. Section 8.7 describes the three states, and this chapter does not repeat them.
+
+Apply runs the project's apply actions: the `before` actions run once before the first edit or on resume, and the `completed` actions run once when the work is all done. Blocked runs handle neither, and a paused run does not handle `completed`. The actions are not tasks and get no tick; a lifecycle error is an error and is covered by the card's "an error" row.
 
 Apply has two kinds of rule, and nothing checks either. The first is the rule for a tick, whose guardrail in the skill reads "Only mark a task `- [x]` when its specified behavior is fully implemented, not when it is partially done or deferred". The second is the rules for pausing. When a task needs work beyond what the specification and the tasks describe, or the agent is tempted to drop, narrow, defer or accept an exception to specified behaviour to make the work fit, the agent surfaces the added scope and asks, and does not absorb it. When the work runs into a design issue, the agent suggests updating the artifacts.
 
@@ -56,12 +58,14 @@ A command has no stages, so the table sets out its forms, what each checks, and 
 | `openspec validate <specification>` | One main specification against the same rules. | Is this specification well formed? |
 | `--changes` | Every change in flight, with one result for each. Archived changes are not read. | Are all the deltas well formed? |
 | `--specs` | Every main specification. | Are all the specifications well formed? |
-| `--all` | The changes in flight and the main specifications. | Is everything well formed? |
+| `--all` | The changes in flight, the main specifications and, when the project has one, the form of the configuration's `lifecycle` block. | Is everything well formed? |
 | `--strict` | Added to any form: a warning fails as an error does. | Is it free of warnings too? |
 | `--json` | Added to any form: the same checks, with the result as data. Each item has its type, whether it is valid and its issues, each with a level, a path and a message, and the totals follow. | Can a script read the result? |
 | `--archived` | The archived changes only: that the `tasks.md` of each has no open box. It reads no delta. | Was every task of each archived change ticked? |
 
 The options `--type`, `--report`, `--concurrency`, `--no-interactive` and `--store` are in the command's help and are not used here.
+
+`--all` also reads the project's `openspec/config.yaml` and checks the form of its `lifecycle` block (`config/lifecycle`) when the project has one. `--specs` and `--changes` do not read it. A bad trigger fails `--all` with exit code 1 and names the fix; on the same bad trigger, `--specs` and `--changes` report no items and exit code 0. A pass checks the block's form and does not show that an action ran.
 
 `validate` reads the delta and the main specifications, and the forms above do not open `proposal.md`, `design.md` or `tasks.md` of a change in flight. In a scratch change with no proposal, no design and an empty `tasks.md`, the command reported the change valid. The one form that opens a `tasks.md` is `--archived`, and it opens only archived ones. Chapters 4, 6 and 8 say what each file leaves to a person, and section 6.2 says what the delta is checked for, so chapter 11 adds nothing to them. An error and a warning differ in what they stop. An error fails the run in every form. A warning passes the plain form and fails the strict one. A note changes neither.
 

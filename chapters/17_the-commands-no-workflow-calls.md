@@ -4,7 +4,7 @@ Chapters 9 to 16 took the workflows apart, and with them the commands that their
 
 ## 17.1 The commands outside the workflow skills
 
-`openspec --help` lists 24 commands. The twelve workflow skills tell the agent to run twelve of them: `init`, `update`, `context`, `schemas`, `new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, and `store list` as the one form of `store`. The workflow chapters described those. Two more are run by no workflow skill and explained in chapter 13: `config`, which holds the profile, and `schema`, with which chapter 14 forked one. The others have no chapter yet, and the table sorts them into four groups.
+`openspec --help` lists 26 commands. The twelve workflow skills tell the agent to run twelve of them: `init`, `update`, `context`, `schemas`, `new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, and `store list` as the one form of `store`. `preset` is new since 2.4.0: it links a shared setup — a schema plus any context, rules, operation guidance and lifecycle actions — to the project, moves the project to a preset's latest version, or turns the project's own setup into a preset that can be shared. The workflow chapters described those. Two more are run by no workflow skill and explained in chapter 13: `config`, which holds the profile, and `schema`, with which chapter 14 forked one. The others have no chapter yet, and the table sorts them into four groups.
 
 | Command | What it does | Group |
 |---|---|---|
@@ -13,12 +13,14 @@ Chapters 9 to 16 took the workflows apart, and with them the commands that their
 | `spec`, `change` | Older forms of `show`, `list` and `validate`, by noun. | Reading the record |
 | `templates` | Says where each artifact's template comes from. | Checking the harness |
 | `doctor` | Reports the health of the root, its store and its references. | Checking the harness |
+| `lifecycle actions` | Prints the project's lifecycle actions by hook; runs nothing. | Checking the harness |
+| `preset` | Links a shared setup — schema, context, rules, operations and lifecycle — to the project, or turns the project's own setup into one. | Checking the harness |
 | `store` | Creates, registers and removes stores. | Working across repositories |
 | `workset` | Saves named sets of folders on the machine. | Working across repositories |
 | `version`, `install` | Report the program's release, and install the standalone program. | The program itself |
 | `completion`, `feedback` | Add shell completion, and send feedback to the OpenSpec project. | The program itself |
 
-The router names four of these commands, and `config profile`, in a line each. Its file of answers offers `view`, `templates` and `config profile` as answers to a developer's questions, tells the agent to run `doctor` when something seems wrong, and lets it send `feedback` only once the user has approved the message. It never says what any of their results mean, so the groups of the table still hold.
+The router names five of these commands, and `config profile`, in a line each. Its file of answers offers `view`, `templates`, `lifecycle actions` and `config profile` as answers to a developer's questions, tells the agent to run `doctor` when something seems wrong, and lets it send `feedback` only once the user has approved the message. It never says what any of their results mean, so the groups of the table still hold.
 
 `show` is named in chapters 10 and 16 for other forms. `--diff` is the one form no chapter has used, and it belongs with the commands that read.
 
@@ -49,13 +51,14 @@ The second group checks where things come from. It reads the harness and writes 
 |---|---|---|---|
 | `templates` | The schema in use and its template files. | Each artifact's template path and its source: the package, the project or the user's directory. | A schema that cannot be resolved. |
 | `doctor` | The root, a declared `store`, and each entry of `references` in `openspec/config.yaml`. | Whether each is found and healthy, with a fix for each problem. | Not a missing reference: that is a warning. |
+| `lifecycle actions` | The project's `openspec/config.yaml`, its `lifecycle` block. | Each configured action by hook, in trigger order. | An invalid block prints issues and a fix, with exit code 1. |
 | `store doctor <id>` | One registered store. | Its location, its OpenSpec root, its metadata and its Git state. | A store that is not registered. |
 
 `templates` answers the question that chapter 13 asked of a schema with `openspec schema which`, for the files below it. In a project that has not forked its schema, every template comes from the package. In a project with a fork, the same command names the project as the source.
 
 `doctor` looks at relations, not at content. With nothing declared it reports the root and says that no references are declared. A reference whose store is not registered on the machine is reported as such, with the command that would register it, and the command still exits with status 0. A warning is printed and not counted. A script that runs `doctor` and checks only its exit status learns that the command ran; it has to read the `--json` output to learn what it found.
 
-For the developer, the two commands are the answer when an agent was told something other than expected. A rule that does not appear, a template that does not match, or a reference that adds nothing to the instructions has its cause in one of the places these commands name.
+For the developer, these commands are the answer when an agent was told something other than expected. A rule that does not appear, a template that does not match, or a reference that adds nothing to the instructions has its cause in one of the places these commands name.
 
 ## 17.4 Working across repositories
 
@@ -77,6 +80,8 @@ A store is a standalone OpenSpec repository registered on the machine under an i
 A project points at a store in two ways. A `store` key in its configuration makes the store the root when the project's own `openspec/` holds no specifications or changes; when it holds them, the key is ignored with a warning. A `references` list leaves the root alone and adds an index of each store's specifications to every instruction, in a block marked "Read-only upstream context", with each specification's Purpose and the command to fetch it in full. The agent is told the store exists. It is not told to obey it, and nothing checks whether it read it.
 
 Where a command works is settled in a fixed order, and the first rule that applies wins: `--store` on the command; the project's own `openspec/`, when it holds specifications or changes; the `store` key; and a `defaultStore` in the global configuration, which `config` sets. When none applies, the command fails and lists the registered stores. It does not pick a store by its name, even one that matches the repository's.
+
+Since 2.4.0, a worktree or a clone can keep its own checkout of a store instead of sharing the registered one, so agents working in parallel no longer write to the same planning files. Set `checkout: dedicated` in the store's configuration; agents using the updated skills set up a checkout when they need one and reuse it in later sessions, and `openspec store bind` and `openspec store unbind` manage checkouts by hand. Shared checkouts remain the default. A command run with `--store <id>` from inside a checkout of that store uses that checkout instead of the registered one.
 
 In a store the workflows run as they always do, and only the place changes. A change started from a code repository that uses a store is written into the store's folder, with all its artifacts and, at the end, its archive. The code it describes stays in the code repository. The two are committed and pushed separately, and no check compares them.
 

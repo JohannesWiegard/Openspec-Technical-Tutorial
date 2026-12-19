@@ -2,7 +2,7 @@
 
 The previous chapter said what can be customized and what the tool checks of each kind. This chapter shows it. It takes the vending machine's second change, `refuse-without-exact-change`, which chapter 4 quotes in full, and makes it again under a schema of its own, `with-trace`. The schema adds one artifact, a trace, between the design and the tasks. Every file that the customization adds or changes is shown, and so is the console input and the main output of each step. The proposal, the delta, the design and the tasks of the change are chapter 4's, and are pointed at and not repeated. The four needs of the example and the place where each is made are in the table of section 13.6.
 
-The walkthrough ran in a scratch project on 26 November 2026. This chapter is the only one of the book that shows console blocks, because its claims are what the program printed and a reader can only check them by seeing it. A line that begins with `$ ` is input, and what follows is the program's output. The project's folder is written as `.`, the program's own install folder as `<package>`, and a line of three dots marks output that is cut. No block shows the work of an agent. The files were written by hand in the scratch project.
+The walkthrough ran in a scratch project on 5 December 2026. This chapter is the only one of the book that shows console blocks, because its claims are what the program printed and a reader can only check them by seeing it. A line that begins with `$ ` is input, and what follows is the program's output. The project's folder is written as `.`, the program's own install folder as `<package>`, and a line of three dots marks output that is cut. No block shows the work of an agent. The files were written by hand in the scratch project.
 
 ## 14.1 Preparing the harness
 
@@ -160,7 +160,7 @@ The change's folder holds one file so far, `.openspec.yaml`, and it is the recor
 
 ```
 schema: with-trace
-created: 2026-11-26
+created: 2026-12-05
 ```
 
 `openspec status` lists the artifacts and what blocks each. There are five, not four, and the trace is blocked until the specs and the design both exist.
@@ -344,13 +344,13 @@ Applying changes to openspec/specs/purchase/spec.md:
   ~ 1 modified
 Totals: + 0, ~ 1, - 0, → 0
 Specs updated successfully.
-Change 'refuse-without-exact-change' archived as '2026-11-26-refuse-without-exact-change'.
+Change 'refuse-without-exact-change' archived as '2026-12-05-refuse-without-exact-change'.
 ```
 
 The command moves the whole folder, as chapter 12 said, and the archived folder holds the trace beside the design.
 
 ```
-$ ls openspec/changes/archive/2026-11-26-refuse-without-exact-change/
+$ ls openspec/changes/archive/2026-12-05-refuse-without-exact-change/
 design.md
 proposal.md
 specs

@@ -14,7 +14,7 @@ Chapters 11 and 12 showed how the first is checked. `validate` reads a change's 
 
 ## 16.2 What every check compares
 
-Every check the tool makes compares one change with the main specifications. A scratch project showed this on 26 November 2026. It had one main requirement with one scenario, and two changes modified the requirement's wording. One added the words "from its stock" and the other "and notes", and both carried every scenario the main specification had. Each change passed `validate --strict` on its own, and both passed `validate --changes --strict` in one run. `list` showed both as complete. No output named the overlap.
+Every check the tool makes compares one change with the main specifications. A scratch project showed this on 5 December 2026. It had one main requirement with one scenario, and two changes modified the requirement's wording. One added the words "from its stock" and the other "and notes", and both carried every scenario the main specification had. Each change passed `validate --strict` on its own, and both passed `validate --changes --strict` in one run. `list` showed both as complete. No output named the overlap.
 
 The other commands are the same. `status` takes one change by name, or all of them with `--all`, and has no option that relates two. A change's metadata file `.openspec.yaml` holds the schema, the date of creation and, in a change that declares no spec changes, `skip_specs`, and no field that names another change. So a pass says that a change is well formed against the main specification as it stands when the check runs. It says nothing about the main specification as it will stand after another change has been archived.
 
@@ -57,7 +57,7 @@ The skill does not tell the agent to run the code or to run a test. It asks whet
 
 The skill also says what a report is not. A check marked "Not verified" describes a limit of the report, in the skill's words, and is not a new condition for archive, which keeps its own checks. Two things can stop the skill. Before the first step that writes anything, a shared project-root guard checks that the project has an OpenSpec root, and stops and asks when it has none. When the change to verify is vague or ambiguous, the skill asks the user to choose one.
 
-Verify is not one of the seven workflows of chapter 9. In a project whose profile names only those seven, a request for verify reaches the router's shorter path of section 15.1, not this skill. This chapter rests on the skill text and says nothing about how well an agent carries it out.
+Verify is not one of the seven workflows of chapter 9. In a project whose profile names only those seven, a request for verify reaches the router, which names the skill to add and stops; it points to `openspec config profile` and `openspec update`, and there is no shorter path. This chapter rests on the skill text and says nothing about how well an agent carries it out.
 
 ## 16.6 The scenario as the unit of a check
 
