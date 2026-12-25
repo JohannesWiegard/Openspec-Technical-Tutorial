@@ -21,6 +21,7 @@ The book is published in several formats. All of them contain the same text.
 | [`dist/sdd-book-a4.pdf`](dist/sdd-book-a4.pdf) | PDF, A4 portrait, 154 pages | reading on screen or printing single sheets |
 | [`dist/sdd-book-a5.pdf`](dist/sdd-book-a5.pdf) | PDF, A5, 244 pages | reading on a tablet |
 | [`dist/sdd-book.epub`](dist/sdd-book.epub) | EPUB 3 | e-readers |
+| [`dist/sdd-book-compat.epub`](dist/sdd-book-compat.epub) | EPUB 3 without tables | e-readers that display tables badly |
 | [`dist/book.html`](dist/book.html) | single HTML page | reading in a browser |
 | [`dist/sdd-booklet-a4.pdf`](dist/sdd-booklet-a4.pdf) | PDF, A5 pages imposed on A4 landscape, 122 sides | printing a folded booklet |
 
