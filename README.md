@@ -19,11 +19,11 @@ The book is published in several formats. All of them contain the same text.
 | File | Format | Best for |
 |---|---|---|
 | [`dist/sdd-book-a4.pdf`](dist/sdd-book-a4.pdf) | PDF, A4 portrait, 154 pages | reading on screen or printing single sheets |
-| [`dist/sdd-book-a5.pdf`](dist/sdd-book-a5.pdf) | PDF, A5, 244 pages | reading on a tablet |
+| [`dist/sdd-book-a5.pdf`](dist/sdd-book-a5.pdf) | PDF, A5, 248 pages | reading on a tablet |
 | [`dist/sdd-book.epub`](dist/sdd-book.epub) | EPUB 3 | e-readers |
 | [`dist/sdd-book-compat.epub`](dist/sdd-book-compat.epub) | EPUB 3 without tables | e-readers that display tables badly |
 | [`dist/book.html`](dist/book.html) | single HTML page | reading in a browser |
-| [`dist/sdd-booklet-a4.pdf`](dist/sdd-booklet-a4.pdf) | PDF, A5 pages imposed on A4 landscape, 122 sides | printing a folded booklet |
+| [`dist/sdd-booklet-a4.pdf`](dist/sdd-booklet-a4.pdf) | PDF, A5 pages imposed on A4 landscape, 124 sides | printing a folded booklet |
 
 The Markdown source of every chapter is in [`chapters/`](chapters/). GitHub
 renders those files directly, so the book can also be read chapter by chapter
@@ -70,7 +70,7 @@ If the backs come out upside down, the printer driver is reading the
 orientation the other way round. Choose the long edge and print again. One of
 the two settings is always correct.
 
-The booklet has 122 sides, so it needs 61 sheets. Any blank pages at the end
+The booklet has 124 sides, so it needs 62 sheets. Any blank pages at the end
 are padding that completes the last sheet.
 
 ## Versions
