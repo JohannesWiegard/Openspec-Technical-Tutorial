@@ -75,7 +75,7 @@ are padding that completes the last sheet.
 
 ## Versions
 
-The book describes OpenSpec 2.2.0, as checked on 26 November 2026. Later
+The book describes OpenSpec 2.4.1, as checked on 19 December 2026. Later
 versions may behave differently. The date on each title page shows when that
 edition was built.
 
